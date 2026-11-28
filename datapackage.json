@@ -27,18 +27,18 @@
             "type": "number"
           },
           {
-            "description": "GDP in billions of chained 2009 dollars",
+            "description": "GDP in billions of chained 2017 dollars",
             "name": "level-chained",
             "groupChar": ",",
             "type": "number"
           },
           {
-            "description": "GDP percent change based on current dollars",
+            "description": "GDP percent change based on current dollars (seasonally adjusted annual rate for quarters) from the previous period; blank for the first period",
             "name": "change-current",
             "type": "number"
           },
           {
-            "description": "GDP percent change based on chained 2009 dollars",
+            "description": "GDP percent change based on chained 2017 dollars (seasonally adjusted annual rate for quarters) from the previous period; blank for the first period",
             "name": "change-chained",
             "type": "number"
           }
@@ -65,18 +65,18 @@
             "type": "number"
           },
           {
-            "description": "GDP in billions of chained 2009 dollars",
+            "description": "GDP in billions of chained 2017 dollars",
             "name": "level-chained",
             "groupChar": ",",
             "type": "number"
           },
           {
-            "description": "GDP percent change based on current dollars",
+            "description": "GDP percent change based on current dollars (seasonally adjusted annual rate for quarters) from the previous period; blank for the first period",
             "name": "change-current",
             "type": "number"
           },
           {
-            "description": "GDP percent change based on chained 2009 dollars",
+            "description": "GDP percent change based on chained 2017 dollars (seasonally adjusted annual rate for quarters) from the previous period; blank for the first period",
             "name": "change-chained",
             "type": "number"
           }
@@ -86,9 +86,9 @@
   ],
   "sources": [
     {
-      "name": "Bureau of Economics Analysis (US Government)",
-      "path": "http://www.bea.gov/national/index.htm#gdp",
-      "title": "Bureau of Economics Analysis (US Government)"
+      "name": "Bureau of Economic Analysis (US Government)",
+      "path": "https://apps.bea.gov/national/Release/TXT/",
+      "title": "BEA NIPA flat files (NipaDataA.txt, NipaDataQ.txt; series A191RC, A191RX, A191RP, A191RL)"
     }
   ],
   "title": "Gross Domestic Product of the United States (US GDP)",
@@ -99,7 +99,7 @@
         "year",
         "quarter"
       ],
-      "title": "GDP percent change based on chained 2009 dollars",
+      "title": "GDP percent change based on chained 2017 dollars",
       "specType": "simple",
       "spec": {
         "type": "line",
@@ -113,7 +113,7 @@
   "collection": "economic-data",
   "upkeep": {
     "mode": "living",
-    "refresh": "monthly",
+    "refresh": "quarterly",
     "workflow": ".github/workflows/actions.yml"
   },
   "status": "monitored"

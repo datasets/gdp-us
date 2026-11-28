@@ -1,65 +1,64 @@
-import requests
-import pandas as pd
 import csv
-from io import BytesIO
+from io import StringIO
+
+import requests
+
+# BEA NIPA flat files (keyless, updated with every GDP release).
+# Series codes are listed in SeriesRegister.txt in the same folder.
+BASE = 'https://apps.bea.gov/national/Release/TXT/'
+HEADERS = {'User-Agent': 'datahub-commons-refresh/1.0 (+https://github.com/datasets; hello@datahub.io)'}
+
+# Output column -> (BEA series code, divisor to get billions)
+SERIES = {
+    'level-current': ('A191RC', 1000),   # GDP, current dollars, millions
+    'level-chained': ('A191RX', 1000),   # Real GDP, chained (2017) dollars, millions
+    'change-current': ('A191RP', 1),     # GDP, current dollars, percent change, annual rate
+    'change-chained': ('A191RL', 1),     # Real GDP, percent change, annual rate
+}
+
 
 def process():
-    # Headers are [ 'Date', '... current', '... chained' ]
-    yearl, quarterl = extract(levels)
-    yearc, quarterc = extract(change)
-    year = combine(yearl, yearc)
-    quarter = combine(quarterl, quarterc)
-    headers = ['date', 'level-current', 'level-chained', 'change-current', 'change-chained']
+    headers = ['date'] + list(SERIES)
+    year = extract('NipaDataA.txt', lambda p: p)
+    quarter = extract('NipaDataQ.txt', fix_quarter)
     writedata('year', headers, year)
     writedata('quarter', headers, quarter)
 
-def combine(levels, change):
-    # Combine levels and change data by column
-    combined = [l + c[1:] for l, c in zip(levels, change)]
-    return combined
 
-def extract(url):
-    response = requests.get(url)
+def fix_quarter(period):
+    # 1947Q1 -> 1947-01-01
+    year, q = period.split('Q')
+    return f'{year}-{(int(q) - 1) * 3 + 1:02d}-01'
+
+
+def extract(filename, fix_date):
+    response = requests.get(BASE + filename, headers=HEADERS, timeout=120)
     response.raise_for_status()
-    
-    # Read the Excel file into a pandas DataFrame
-    xls_data = pd.ExcelFile(BytesIO(response.content))
-    sheet = xls_data.sheet_names[0]  # Assuming data is in the first sheet
-    df = xls_data.parse(sheet, header=None)
+    wanted = {code: (col, div) for col, (code, div) in SERIES.items()}
+    rows = {}
+    for code, period, value in csv.reader(StringIO(response.text)):
+        if code not in wanted:
+            continue
+        col, div = wanted[code]
+        value = float(value.replace(',', '')) / div
+        value = round(value, 1)
+        rows.setdefault(period, {})[col] = int(value) if value.is_integer() else value
+    data = []
+    for period in sorted(rows):
+        row = rows[period]
+        # Keep periods that have levels; changes are blank for the first period
+        if 'level-current' not in row or 'level-chained' not in row:
+            continue
+        data.append([fix_date(period)] + [row.get(col, '') for col in SERIES])
+    return data
 
-    # Remove headers and metadata rows, keeping only the data
-    df = df.iloc[8:]  # Skip the first 8 rows (headers/metadata)
-    df.reset_index(drop=True, inplace=True)
-
-    # Separate annual and quarterly data
-    annual = df.iloc[:, :3].dropna(how='any').values.tolist()
-    annual = [[int(row[0])] + list(row[1:]) for row in annual if pd.notnull(row[0])]
-
-    quarterly = df.iloc[:, 4:7].dropna(how='any').values.tolist()
-    
-    # Fix quarterly date format (e.g., 1947Q1 to 1947-01-01)
-    def fix_quarters(date):
-        mapping = {
-            'Q1': '-01-01',
-            'Q2': '-04-01',
-            'Q3': '-07-01',
-            'Q4': '-10-01'
-        }
-        for key, value in mapping.items():
-            date = date.replace(key, value)
-        return date
-
-    quarterly = [[fix_quarters(str(row[0]))] + row[1:] for row in quarterly]
-
-    return annual, quarterly
 
 def writedata(name, headers, data):
     with open(f'data/{name}.csv', 'w', newline='') as fo:
-        writer = csv.writer(fo)
+        writer = csv.writer(fo, lineterminator='\n')
         writer.writerow(headers)
         writer.writerows(data)
 
+
 if __name__ == '__main__':
-    levels = 'https://apps.bea.gov/national/xls/gdplev.xlsx'
-    change = 'https://apps.bea.gov/national/xls/gdpchg.xlsx'
     process()
