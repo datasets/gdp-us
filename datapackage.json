@@ -110,5 +110,11 @@
       }
     }
   ],
-  "collection": "economic-data"
+  "collection": "economic-data",
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "workflow": ".github/workflows/actions.yml"
+  },
+  "status": "monitored"
 }
