@@ -124,7 +124,8 @@
             "field": "Year",
             "type": "quantitative",
             "scale": {
-              "zero": false
+              "zero": false,
+              "nice": false
             },
             "axis": {
               "title": null,
