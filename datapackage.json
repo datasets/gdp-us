@@ -92,21 +92,67 @@
     }
   ],
   "title": "Gross Domestic Product of the United States (US GDP)",
+  "description": "The US economy produced about $31 trillion of goods and services in 2025, and after inflation it is 20 times its size in 1929. Annual and quarterly GDP, in current and inflation-adjusted dollars, with growth rates, from the US Bureau of Economic Analysis.",
   "views": [
     {
       "name": "graph",
+      "title": "After inflation, the US economy is 20 times its 1929 size",
+      "description": "US real GDP, trillions of chained 2017 dollars, yearly.",
       "resources": [
-        "year",
-        "quarter"
+        "year"
       ],
-      "title": "GDP percent change based on chained 2017 dollars",
-      "specType": "simple",
+      "specType": "vega-lite",
       "spec": {
-        "type": "line",
-        "group": "date",
-        "series": [
-          "change-chained"
-        ]
+        "width": "container",
+        "height": 380,
+        "transform": [
+          {
+            "calculate": "isDate(datum.date) ? year(datum.date) : toNumber(datum.date)",
+            "as": "Year"
+          },
+          {
+            "calculate": "datum['level-chained'] / 1000",
+            "as": "Trillions"
+          }
+        ],
+        "mark": {
+          "type": "line",
+          "color": "#111827"
+        },
+        "encoding": {
+          "x": {
+            "field": "Year",
+            "type": "quantitative",
+            "scale": {
+              "zero": false
+            },
+            "axis": {
+              "title": null,
+              "format": "d",
+              "tickMinStep": 1
+            }
+          },
+          "y": {
+            "field": "Trillions",
+            "type": "quantitative",
+            "axis": {
+              "title": "Real GDP (trillions of 2017 dollars)"
+            }
+          },
+          "tooltip": [
+            {
+              "field": "Year",
+              "type": "quantitative",
+              "format": "d"
+            },
+            {
+              "field": "Trillions",
+              "type": "quantitative",
+              "format": ".1f",
+              "title": "Trillions of 2017 dollars"
+            }
+          ]
+        }
       }
     }
   ],
