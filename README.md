@@ -1,12 +1,6 @@
 <a className="gh-badge" href="https://datahub.io/core/gdp-us"><img src="https://badgen.net/badge/icon/View%20on%20datahub.io/orange?icon=https://datahub.io/datahub-cube-badge-icon.svg&label&scale=1.25" alt="badge" /></a>
 
-Gross Domestic Product (GDP) of the United States (US) both nominal and real on
-an annual and quarterly basis. Annual data is provided since 1929 and quarterly
-data since 1947. Both total GDP (levels) and annualized percentage change in
-GDP are provided. Both levels and changes are available both in current dollars
-(nominal GDP) and in chained 2017 dollars (real GDP). Data is sourced from US
-Government's Bureau of Economic Analysis (BEA) and provided in standardized
-CSV.
+In 1946, the first full year of peace, the US economy shrank by 12%, more than four times the fall of 2009. US gross domestic product (GDP) every year since 1929 and every quarter since 1947, in current dollars and in chained 2017 dollars (which strip out inflation), with growth rates, from the US Bureau of Economic Analysis (BEA).
 
 ## Data
 
